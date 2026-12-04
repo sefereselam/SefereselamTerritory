@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Sefereselam Territory Viewer</title>
+<title>የሠፈረ ሰላም ክልል መመልከቻ</title>
 
 <link rel="stylesheet"
 href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"/>
@@ -91,12 +91,12 @@ body{
 <body>
 
 <div id="badge">
-Loading territory...
+ክልል በመጫን ላይ...
 </div>
 
 <div class="controls">
     <button id="navigate-btn" class="btn">
-        Navigate To Territory
+       ወደ ክልል ሂድ
     </button>
 </div>
 
@@ -299,7 +299,7 @@ function startNavigation(){
     if (!territoryCenter) {
 
         alert(
-            "Territory not loaded yet."
+            "ክልል ገና አልተጫነም።"
         );
 
         return;
@@ -358,7 +358,7 @@ function startNavigation(){
             )
             .addTo(map)
             .bindPopup(
-                `<b>You are here</b><br>${status}`
+                `<b>እዚህ ጋር ነህ</b><br>${status}`
             )
             .openPopup();
 
@@ -423,10 +423,10 @@ function startNavigation(){
         () => {
 
             badge.textContent =
-                "Location permission denied";
+                "የGPS ፍቃድ ተከልክሏል";
 
             alert(
-                "Please allow location access to start navigation."
+                "አሰሳ እንድንጀምር እባክዎን የGPS ፈቃድ ይስጡ።"
             );
 
         },
