@@ -226,7 +226,7 @@ else {
             (data.features || []).find(feature => {
 
                 const name =
-                    feature.properties?.name || "";
+                    feature.properties?.name || "ክልል";
 
                 return (
                     name.trim().toLowerCase() ===
@@ -237,7 +237,7 @@ else {
         if (!match) {
 
             badge.textContent =
-                `Territory not found: ${targetId}`;
+                `ክልሉ አልተገኘም: ${targetId}`;
 
             map.setView(
                 [9.03, 38.74],
@@ -288,7 +288,7 @@ else {
     .catch(() => {
 
         badge.textContent =
-            "Error loading map.geojson";
+            "ይቅርታ ክልሉን መጫን አልተቻለም";
 
     });
 
