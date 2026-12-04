@@ -19,7 +19,8 @@ href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-mach
     box-sizing:border-box;
 }
 
-html,body{
+html,
+body{
     width:100%;
     height:100%;
 }
@@ -34,6 +35,7 @@ html,body{
     top:10px;
     left:10px;
     right:10px;
+
     z-index:9999;
 
     background:rgba(17,24,39,.95);
@@ -42,15 +44,20 @@ html,body{
     padding:12px;
     border-radius:10px;
 
-    font-family:system-ui,sans-serif;
+    font-family:sans-serif;
     font-size:14px;
     font-weight:600;
+
+    box-shadow:0 2px 10px rgba(0,0,0,.25);
 }
 
 .controls{
     position:fixed;
+
     right:15px;
+
     bottom:calc(20px + env(safe-area-inset-bottom));
+
     z-index:99999;
 }
 
@@ -71,7 +78,7 @@ html,body{
 
     cursor:pointer;
 
-    box-shadow:0 4px 12px rgba(0,0,0,.25);
+    box-shadow:0 3px 12px rgba(0,0,0,.30);
 }
 
 .leaflet-routing-container{
@@ -80,6 +87,7 @@ html,body{
 }
 </style>
 </head>
+
 <body>
 
 <div id="badge">
@@ -125,25 +133,21 @@ let userMarker = null;
 let accuracyCircle = null;
 let routingControl = null;
 
-/* ---------------------------
-   Geometry helpers
---------------------------- */
-
 function extractOuterRing(geometry){
 
-    if(!geometry) return null;
+    if (!geometry) return null;
 
-    if(
+    if (
         geometry.type === "Polygon" &&
         Array.isArray(geometry.coordinates[0])
-    ){
+    ) {
         return geometry.coordinates[0];
     }
 
-    if(
+    if (
         geometry.type === "MultiPolygon" &&
         Array.isArray(geometry.coordinates[0][0])
-    ){
+    ) {
         return geometry.coordinates[0][0];
     }
 
@@ -152,17 +156,15 @@ function extractOuterRing(geometry){
 
 function isPointInRing(lng, lat, ring){
 
-    if(!ring || ring.length < 3){
-        return false;
-    }
+    if (!ring || ring.length < 3) return false;
 
     let inside = false;
 
-    for(
+    for (
         let i = 0, j = ring.length - 1;
         i < ring.length;
         j = i++
-    ){
+    ) {
 
         const xi = ring[i][0];
         const yi = ring[i][1];
@@ -170,15 +172,15 @@ function isPointInRing(lng, lat, ring){
         const yj = ring[j][1];
 
         const intersect =
-        ((yi > lat) !== (yj > lat)) &&
-        (
-            lng <
-            ((xj - xi) * (lat - yi)) /
-            ((yj - yi) + 0.000000000001) +
-            xi
-        );
+            ((yi > lat) !== (yj > lat)) &&
+            (
+                lng <
+                ((xj - xi) * (lat - yi)) /
+                ((yj - yi) + 0.000000000001) +
+                xi
+            );
 
-        if(intersect){
+        if (intersect) {
             inside = !inside;
         }
     }
@@ -188,81 +190,84 @@ function isPointInRing(lng, lat, ring){
 
 function formatDistance(meters){
 
-    if(meters < 1000){
+    if (meters < 1000) {
         return `${Math.round(meters)} m away`;
     }
 
     return `${(meters / 1000).toFixed(2)} km away`;
 }
 
-/* ---------------------------
-   Load Territory
---------------------------- */
+if (!targetId) {
 
-if(!targetId){
+    badge.textContent = "Missing ?id= parameter";
 
-    badge.textContent =
-    "Missing ?id= parameter";
+    map.setView(
+        [9.03, 38.74],
+        13
+    );
 
-    map.setView([9.03,38.74],13);
-
-}else{
+}
+else {
 
     fetch("map.geojson")
+
     .then(res => {
 
-        if(!res.ok){
+        if (!res.ok) {
             throw new Error();
         }
 
         return res.json();
-
     })
+
     .then(data => {
 
         const match =
-        (data.features || []).find(feature => {
+            (data.features || []).find(feature => {
 
-            const name =
-            feature.properties?.name || "";
+                const name =
+                    feature.properties?.name || "";
 
-            return (
-                name.trim().toLowerCase() ===
-                targetId.toLowerCase()
-            );
+                return (
+                    name.trim().toLowerCase() ===
+                    targetId.toLowerCase()
+                );
+            });
 
-        });
-
-        if(!match){
+        if (!match) {
 
             badge.textContent =
-            `Territory not found: ${targetId}`;
+                `Territory not found: ${targetId}`;
 
-            map.setView([9.03,38.74],13);
+            map.setView(
+                [9.03, 38.74],
+                13
+            );
 
             return;
         }
 
-        const layer = L.geoJSON(match,{
-            style:{
-                color:"#be185d",
-                weight:3,
-                fillColor:"#f472b6",
-                fillOpacity:0.45
+        const layer = L.geoJSON(match, {
+            style: {
+                color: "#be185d",
+                weight: 3,
+                fillColor: "#f472b6",
+                fillOpacity: 0.45
             }
         }).addTo(map);
 
         territoryTitle =
-        match.properties?.name || targetId;
+            match.properties?.name ||
+            targetId;
 
         territoryBounds =
-        layer.getBounds();
+            layer.getBounds();
 
         territoryCenter =
-        territoryBounds.getCenter();
+            territoryBounds.getCenter();
 
         activeRing =
-        extractOuterRing(match.geometry);
+            extractOuterRing(match.geometry);
 
         layer.bindPopup(
             `<strong>${territoryTitle}</strong>`
@@ -276,68 +281,68 @@ if(!targetId){
         );
 
         badge.textContent =
-        territoryTitle;
+            territoryTitle;
 
     })
+
     .catch(() => {
 
         badge.textContent =
-        "Error loading map.geojson";
+            "Error loading map.geojson";
 
     });
 
 }
 
-/* ---------------------------
-   Navigation
---------------------------- */
-
 function startNavigation(){
 
-    if(!territoryCenter){
+    if (!territoryCenter) {
 
-        alert("Territory not loaded yet.");
+        alert(
+            "Territory not loaded yet."
+        );
+
         return;
     }
 
     badge.textContent =
-    "Requesting GPS permission...";
+        "Getting GPS location...";
 
     navigator.geolocation.getCurrentPosition(
 
         (position) => {
 
             const lat =
-            position.coords.latitude;
+                position.coords.latitude;
 
             const lng =
-            position.coords.longitude;
+                position.coords.longitude;
 
             const accuracy =
-            position.coords.accuracy;
+                position.coords.accuracy;
 
             const userLatLng =
-            L.latLng(lat,lng);
+                L.latLng(lat, lng);
 
             const inside =
-            activeRing
-            ? isPointInRing(
-                lng,
-                lat,
                 activeRing
-            )
-            : false;
+                ? isPointInRing(
+                    lng,
+                    lat,
+                    activeRing
+                )
+                : false;
 
             const status =
-            inside
-            ? "Inside Territory"
-            : "Outside Territory";
+                inside
+                ? "Inside Territory"
+                : "Outside Territory";
 
-            if(userMarker){
+            if (userMarker) {
                 map.removeLayer(userMarker);
             }
 
-            if(accuracyCircle){
+            if (accuracyCircle) {
                 map.removeLayer(accuracyCircle);
             }
 
@@ -367,20 +372,26 @@ function startNavigation(){
                 }
             ).addTo(map);
 
-            if(routingControl){
-                map.removeControl(routingControl);
+            if (routingControl) {
+                map.removeControl(
+                    routingControl
+                );
             }
 
-            routingControl = L.Routing.control({
+            routingControl =
+                L.Routing.control({
 
                 waypoints:[
                     userLatLng,
                     territoryCenter
                 ],
 
-                router: L.Routing.osrmv1({
+                router:
+                    L.Routing.osrmv1({
+
                     serviceUrl:
                     "https://router.project-osrm.org/route/v1"
+
                 }),
 
                 routeWhileDragging:false,
@@ -390,33 +401,32 @@ function startNavigation(){
 
                 lineOptions:{
                     styles:[
-                        {
-                            color:"#2563eb",
-                            weight:6,
-                            opacity:0.9
-                        }
-                    ]
+                    {
+                        color:"#2563eb",
+                        weight:6,
+                        opacity:0.9
+                    }]
                 }
 
             }).addTo(map);
 
             const distance =
-            userLatLng.distanceTo(
-                territoryCenter
-            );
+                userLatLng.distanceTo(
+                    territoryCenter
+                );
 
             badge.textContent =
-            `${territoryTitle} • ${status} • ${formatDistance(distance)}`;
+                `${territoryTitle} • ${status} • ${formatDistance(distance)}`;
 
         },
 
         () => {
 
             badge.textContent =
-            "Location permission denied";
+                "Location permission denied";
 
             alert(
-                "Please allow location permission to start navigation."
+                "Please allow location access to start navigation."
             );
 
         },
